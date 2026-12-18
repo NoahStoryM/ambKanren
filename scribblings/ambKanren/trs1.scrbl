@@ -108,7 +108,8 @@ Goals must therefore be applied within the dynamic extent of an
 @deftogether[(@defform[(run n (x) goal ...)
                        #:contracts ([n (Option Natural)])]
               @defform[(run* (x) goal ...)])]{
-Introduces a fresh variable @racket[x], applies the conjunction of the
+Introduces a fresh variable @racket[x], optionally written @racket[[x : T]] in the
+binder list, applies the conjunction of the
 @racket[goal]s to the empty substitution inside @racket[amb-generate*],
 and returns a list of at most @racket[n] reified values of
 @racket[x].  When @racket[n] is @racket[#f], all the values are
@@ -117,7 +118,21 @@ infinitely many.  The limit is checked before each answer is
 requested, so @racket[run] never searches for an answer that it will
 not return.  (Chapter 1.)
 
+An annotation adds a goal @emph{after} the query's own goals and
+before counting or reifying answers.  The bound variable is still a
+@racket[Var]; the check accepts a finite, fully resolved term when
+@racket[make-predicate] accepts it for the annotated type.  Types that
+cannot be converted to a predicate are rejected by Typed Racket.
+An unannotated binder or a binder annotated with the built-in
+@racket[Any] adds no goal, so it can still have a symbolic answer.
+These are answer checks, not static types for logic variables or
+constraints propagated by unification.  They do not add annotations
+to @racket[fresh].
+Since the check is appended, it cannot undo a committed choice made by
+@racket[conda] or @racket[condu].
+
 @ak-examples[
+(run 1 ([q : Integer]) (conde [(== q 'no)] [(== q 42)]))
 (run* (q) (fresh (a b) (== q (list a b)) (== a 'left)))
 ]
 }
