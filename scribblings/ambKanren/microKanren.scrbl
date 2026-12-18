@@ -227,7 +227,17 @@ and disjunction of conjunctions.
                        #:contracts ([n Natural])]
               @defform[(run* (x ...+) goal ...+)])]{
 Runs the goals with fresh variables @racket[x ...] and returns at most
-@racket[n] (or all) values of the first variable, reified.
+@racket[n] (or all) values of the first variable, reified.  Any binder
+may be an identifier or an annotation @racket[[x : T]].  An annotation
+on a later variable still checks that variable; it does not make that
+variable part of the result.
+
+See @secref["typed-run-elaboration"] for how these annotations are checked.
+
+@mk-examples[
+(run* (x [y : Integer]) (== x 'tag) (== y 42))
+(run* (x [y : Integer]) (== x 'tag) (== y 'no))
+]
 }
 
 @deftogether[(@defthing[empty-state State]

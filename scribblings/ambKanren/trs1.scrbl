@@ -108,7 +108,8 @@ Goals must therefore be applied within the dynamic extent of an
 @deftogether[(@defform[(run n (x) goal ...)
                        #:contracts ([n (Option Natural)])]
               @defform[(run* (x) goal ...)])]{
-Introduces a fresh variable @racket[x], applies the conjunction of the
+Introduces a fresh variable @racket[x], optionally written @racket[[x : T]] in the
+binder list, applies the conjunction of the
 @racket[goal]s to the empty substitution inside @racket[amb-generate*],
 and returns a list of at most @racket[n] reified values of
 @racket[x].  When @racket[n] is @racket[#f], all the values are
@@ -117,7 +118,10 @@ infinitely many.  The limit is checked before each answer is
 requested, so @racket[run] never searches for an answer that it will
 not return.  (Chapter 1.)
 
+See @secref["typed-run-elaboration"] for how these annotations are checked.
+
 @ak-examples[
+(run 1 ([q : Integer]) (conde [(== q 'no)] [(== q 42)]))
 (run* (q) (fresh (a b) (== q (list a b)) (== a 'left)))
 ]
 }

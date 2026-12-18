@@ -8,7 +8,8 @@
 ;; if-forms are rewritten on top of amb.  The internal goal combinators
 ;; and delay forms are adapted from microKanren.  See NOTICE.
 
-(require "base.rkt"
+(require (for-syntax racket/base syntax/parse)
+         "base.rkt"
          (except-in racket/match ==)
          typed/amb typed/amb/merge
          "../../../private/search.rkt")
@@ -53,13 +54,31 @@
                    (amb-local* (λ () (first s))))))]))
 
 
-(define-syntax-rule (run n (x) g* ...)
-  (let ([x (var 'x)])
-    (map (λ ([s : Substitution]) (reify (walk* x s)))
-         (take-answers n (λ () ((all g* ...) empty-s))))))
+(define-syntax-rule (λG (x) body ...) (ann (λ (x) body ...) Goal))
+
+(: predicate->relation (→ (→ Term Boolean) (→ Term Goal)))
+(define ((predicate->relation p) x)
+  (λG (s)
+    (define v (walk* x s))
+    (if (and (data? v) (p v)) (succeed s) (fail s))))
+
+(define-syntax-rule (make-relation T)
+  (predicate->relation (make-predicate T)))
+
+(define-syntax (run stx)
+  (syntax-parse stx
+    #:datum-literals (:)
+    [(_ n (x:id) g* ...)
+     #'(let ([x (var 'x)])
+         (map (λ ([s : Substitution]) (reify (walk* x s)))
+              (take-answers n (λ () ((all g* ...) empty-s)))))]
+    [(_ n ([x:id : T]) g* ...)
+     (if (and (identifier? #'T) (free-identifier=? #'T #'Any))
+         #'(run n (x) g* ...)
+         #'(let ([r (make-relation T)])
+             (run n (x) g* ... (r x))))]))
 (define-syntax-rule (run* (x) g* ...) (run #f (x) g* ...))
 
-(define-syntax-rule (λG (x) body ...) (ann (λ (x) body ...) Goal))
 (define-syntax-rule (Zzz g) (λG (s) (g s)))
 
 (define-syntax-rule (fresh (x ...) g ...)

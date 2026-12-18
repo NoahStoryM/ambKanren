@@ -125,13 +125,21 @@ Runs the conjunction of the @racket[goal]s and returns at most
 @racket[#f].  In the second form, each answer is the list of the values
 of the @racket[x]s.  (Chapter 1.)
 
+In the list-binder form each binder may be an identifier or an annotation
+@racket[[x : T]].  The bare @racket[q] form remains unchanged.
+
+See @secref["typed-run-elaboration"] for how these annotations are checked.
+
 @ak-examples[
+(run* ([x : Integer] y) (== x 42) (== y 'tag))
 (run* (x y) (conde [(== x 'a)] [(== x 'b)]) (== y x))
 ]
 }
 
 @defform[(run* q goal ...)]{
-Like @racket[run] with @racket[n] equal to @racket[#f].
+Like @racket[run] with @racket[n] equal to @racket[#f].  It also
+accepts the form @racket[(run* (x ...+) goal ...)], with the same optional
+annotations in its binder list.
 }
 
 @section[#:tag "trs2-goals"]{Goals and Relations}
