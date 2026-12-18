@@ -49,6 +49,7 @@ edition (Friedman, Byrd, Kiselyov, and Hemann, MIT Press, 2018).}
 
 @table-of-contents[]
 
+@include-section["query-annotations.scrbl"]
 @include-section["microKanren.scrbl"]
 @include-section["trs1.scrbl"]
 @include-section["trs2.scrbl"]

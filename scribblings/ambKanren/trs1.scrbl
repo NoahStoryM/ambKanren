@@ -118,18 +118,7 @@ infinitely many.  The limit is checked before each answer is
 requested, so @racket[run] never searches for an answer that it will
 not return.  (Chapter 1.)
 
-An annotation adds a goal @emph{after} the query's own goals and
-before counting or reifying answers.  The bound variable is still a
-@racket[Var]; the check accepts a finite, fully resolved term when
-@racket[make-predicate] accepts it for the annotated type.  Types that
-cannot be converted to a predicate are rejected by Typed Racket.
-An unannotated binder or a binder annotated with the built-in
-@racket[Any] adds no goal, so it can still have a symbolic answer.
-These are answer checks, not static types for logic variables or
-constraints propagated by unification.  They do not add annotations
-to @racket[fresh].
-Since the check is appended, it cannot undo a committed choice made by
-@racket[conda] or @racket[condu].
+See @secref["typed-run-elaboration"] for how these annotations are checked.
 
 @ak-examples[
 (run 1 ([q : Integer]) (conde [(== q 'no)] [(== q 42)]))
